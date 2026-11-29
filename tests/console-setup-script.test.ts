@@ -16,7 +16,9 @@ const PINNED: Record<string, { package: string; version: string }> = {
   ...ACP_CLIENTS,
 };
 
-test("every client has a committed lockfile pinned to its version in clients.ts, and no other client has one", () => {
+// clients.ts reads each version from the client's package.json, so these
+// checks are of the folder itself: one exact dependency, and a lockfile of it.
+test("every client has a package.json of one exact pin and a committed lockfile of it, and no other client has one", () => {
   const dirs = readdirSync(new URL("../scripts/console/clients/", import.meta.url)).sort();
   assert.deepEqual(dirs, Object.keys(PINNED).sort());
   for (const [name, { package: pkg, version }] of Object.entries(PINNED)) {

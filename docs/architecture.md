@@ -49,12 +49,13 @@ browser ──https──▶ TLS proxy (e.g. Tailscale Serve) ──▶ web serv
   `scripts/console/clients/<name>`, one per client, with `npm ci` run as
   `agent` (never root); root then copies the result into
   `/opt/console-clients`, read-only, without access lists or extended
-  attributes. A test keeps each lockfile equal to
-  its pin in `src/lib/console/clients.ts`. To change a version, edit both:
-  the pin, and the client's `package.json`, then run
-  `npm install --package-lock-only --ignore-scripts` in its folder.
-  Dependabot opens pull requests that raise these pins; they are merged
-  after a live check, and the pin in `clients.ts` has to move with them.
+  attributes. The client's `package.json` is the one place its version is
+  written: `src/lib/console/clients.ts` reads it from there, and a test
+  checks the lockfile matches it. To change a version, edit the
+  `package.json`, then run `npm install --package-lock-only --ignore-scripts`
+  in its folder. Dependabot raises these pins once a week, in the same pull
+  request as the app's own packages; that pull request is merged after a
+  live check of the clients it raises.
   Antigravity CLI is the exception: Google ships it as one binary, not on
   npm, so `ANTIGRAVITY_CLIENT` in `clients.ts` pins its version and the URL
   and SHA-512 of each Mac build. The setup script downloads the build,

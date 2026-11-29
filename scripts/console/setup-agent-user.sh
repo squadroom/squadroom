@@ -117,7 +117,8 @@ readonly NODE_BIN=${node:h}
 [[ $NODE_BIN =~ '^/[A-Za-z0-9._/@+-]+$' ]] || fail "$NODE_BIN: Node's folder must be a plain path"
 print "Using Node $($node --version) from $NODE_BIN"
 
-# The pinned versions, from their one source (src/lib/console/clients.ts).
+# The pinned versions, through src/lib/console/clients.ts (which reads the
+# npm clients' versions from their package.json in scripts/console/clients).
 versions=($($node --no-warnings --input-type=module -e 'const { CLIENT_VERSIONS: v } = await import(process.argv[1]); console.log(v.claude, v.codex);' "file://${HERE:h:h}/src/lib/console/clients.ts")) ||
   fail "could not read the pinned versions from src/lib/console/clients.ts"
 readonly CLAUDE_VERSION=${versions[1]} CODEX_VERSION=${versions[2]}
@@ -253,7 +254,7 @@ step "The agent user must be able to run $node"
 
 step "Installing Claude Code $CLAUDE_VERSION, Codex $CODEX_VERSION, the ACP clients and Antigravity CLI $AGY_VERSION in $CLIENTS"
 # Each client installs from its committed lockfile (scripts/console/clients/
-# <name>, kept equal to clients.ts by a test), so every dependency is the
+# <name>, whose package.json is where clients.ts reads the pin), so every dependency is the
 # one reviewed. npm and the clients' own install scripts run as '$AGENT', in
 # a staging folder, never as root. Root then copies the result into place:
 # fresh root-owned files, read-only, with no set-id bits, access lists or
