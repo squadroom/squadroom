@@ -88,7 +88,8 @@ them all instead, ending their turns. It:
    `scripts/console/clients/`, so every dependency is the one in the
    repository, and npm and the packages' install scripts run as `agent`,
    never as root. Your own `claude` or `codex`, if you have them, are
-   untouched. The versions come from `src/lib/console/clients.ts`. The copy
+   untouched. Each version is the one in the client's `package.json` there
+   (`src/lib/console/clients.ts` reads them). The copy
    carries no access lists or extended attributes. It also installs Gemini
    CLI's system settings, which keep its usage statistics off. Antigravity
    CLI isn't on npm: the script downloads Google's build for your Mac

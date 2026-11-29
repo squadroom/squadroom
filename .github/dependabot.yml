@@ -1,18 +1,27 @@
-# Weekly update pull requests for npm packages and the workflow's actions.
-# Each one goes through the same checks as any other pull request.
+# Weekly update pull requests: one for every npm package, one for the
+# workflows' actions. Each goes through the same checks as any other pull
+# request.
 version: 2
 updates:
+  # The app and each agent client's pin (one folder per client). The client
+  # folders' package.json files are where the pins live: clients.ts reads
+  # them, so a raised pin needs no other edit.
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /scripts/console/clients/claude
+      - /scripts/console/clients/codex
+      - /scripts/console/clients/gemini
+      - /scripts/console/clients/grok
+      - /scripts/console/clients/kimi
+      - /scripts/console/clients/opencode
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    # Packages released together move together, in one pull request.
+    # Everything in one pull request, across all the folders above.
     groups:
-      react:
-        patterns: ["react", "react-dom"]
-      next:
-        patterns: ["next", "@next/env", "eslint-config-next"]
+      npm:
+        patterns: ["*"]
     ignore:
       # typescript-eslint (through eslint-config-next) supports TypeScript
       # below 6.1 only.
@@ -22,33 +31,10 @@ updates:
       # it doesn't have.
       - dependency-name: "@types/node"
         versions: [">=25"]
-  # Each agent client's pin, one folder per client. The pin in
-  # src/lib/console/clients.ts has to move with each of these.
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/claude
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/codex
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/gemini
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/grok
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/kimi
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /scripts/console/clients/opencode
-    schedule:
-      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

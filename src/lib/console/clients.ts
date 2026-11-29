@@ -3,24 +3,40 @@
 // and the Console's setup script, which reads the versions from this file.
 // Browser-safe.
 //
+// Each npm client's version lives in one place: the package.json the setup
+// script installs it from (scripts/console/clients/<name>), which Dependabot
+// raises. This file reads it from there, so the two can't drift.
+import claude from "../../../scripts/console/clients/claude/package.json" with { type: "json" };
+import codex from "../../../scripts/console/clients/codex/package.json" with { type: "json" };
+import gemini from "../../../scripts/console/clients/gemini/package.json" with { type: "json" };
+import grok from "../../../scripts/console/clients/grok/package.json" with { type: "json" };
+import kimi from "../../../scripts/console/clients/kimi/package.json" with { type: "json" };
+import opencode from "../../../scripts/console/clients/opencode/package.json" with { type: "json" };
+
+/** The exact version a client folder's package.json pins for `pkg`. */
+function pinned(manifest: { dependencies: Record<string, string> }, pkg: string): string {
+  const version = manifest.dependencies[pkg];
+  if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) throw new Error(`no exact version of ${pkg} in its client package.json`);
+  return version;
+}
+
 // Exact client versions are verified by offline protocol tests and local
-// probes. Claude Code 2.1.318 (8 November 2026). Opus 5.5 requires
-// 2.1.280 or newer: 2.1.282's bundled model table lists Fable 5.1
-// (claude-fable-5-1) with a 2.1.251 minimum; the same table's 2.1.280 for
-// Opus 5.5 is the floor the API enforced.
-export const CLIENT_VERSIONS = { codex: "0.169.0", claude: "2.1.325" } as const;
+// probes. Opus 5.5 requires Claude Code 2.1.280 or newer: 2.1.282's bundled
+// model table lists Fable 5.1 (claude-fable-5-1) with a 2.1.251 minimum; the
+// same table's 2.1.280 for Opus 5.5 is the floor the API enforced.
+export const CLIENT_VERSIONS = {
+  codex: pinned(codex, "@openai/codex"),
+  claude: pinned(claude, "@anthropic-ai/claude-code"),
+} as const;
 /** The Console's ACP clients: npm package and pinned version, installed
  * for the `agent` user by setup-agent-user.sh into the clients folder; the
- * key is the executable's name. Versions checked on npm 2026-10-21
- * (OpenCode's 2026-11-01; Gemini CLI's, Grok Build's and Kimi Code's
- * 2026-11-08); each is verified
- * offline through the ACP conformance matrix and runs at Code edit or
- * Code analysis. */
+ * key is the executable's name. Each is verified offline through the ACP
+ * conformance matrix and runs at Code edit or Code analysis. */
 export const ACP_CLIENTS = {
-  opencode: { package: "opencode-ai", version: "1.19.5" },
-  gemini: { package: "@google/gemini-cli", version: "0.67.0" },
-  grok: { package: "@xai-official/grok", version: "1.0.77" },
-  kimi: { package: "@moonshot-ai/kimi-code", version: "2.5.1" },
+  opencode: { package: "opencode-ai", version: pinned(opencode, "opencode-ai") },
+  gemini: { package: "@google/gemini-cli", version: pinned(gemini, "@google/gemini-cli") },
+  grok: { package: "@xai-official/grok", version: pinned(grok, "@xai-official/grok") },
+  kimi: { package: "@moonshot-ai/kimi-code", version: pinned(kimi, "@moonshot-ai/kimi-code") },
 } as const;
 /** Antigravity CLI: Google ships it as one binary in a tarball, not on npm.
  * setup-agent-user.sh downloads the exact build for the Mac's architecture,
