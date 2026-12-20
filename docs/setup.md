@@ -31,6 +31,8 @@ You need:
   (`df -h /System/Volumes/Data`); the setup script warns you with less.
   The worker makes no new agent copy when free disk would fall below 5 GB;
   free some space, then press **Try again** in the agent's window.
+  Agent copies and the worker's mirror stay small: once one holds 8 Git
+  packs or 2,000 loose objects, the worker repacks it into one.
 - **Node.js** 24 or newer (the version in `.nvmrc`), from Homebrew
   (`brew install node@24`) or the official installer. The setup script
   uses the first Node 24 or newer it finds in `/opt/homebrew/bin`, `/usr/local/bin`,

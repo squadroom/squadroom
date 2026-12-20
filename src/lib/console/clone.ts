@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { CONSOLE_BRANCH, CONSOLE_DIRS, fail, GitError } from "./git.ts";
+import { COMPACT_ARGS, CONSOLE_BRANCH, CONSOLE_DIRS, fail, GitError, needsCompacting } from "./git.ts";
 import type { Launcher, RunResult } from "./launcher.ts";
 
 // The agent's clone, run as `agent` through the launcher: every agent's
@@ -319,6 +319,13 @@ export class Clone {
   /** Fetch a bundle's ref into a ref of this clone. */
   async fetchBundle(bundle: string, ref: string, into: string) {
     await this.git(["fetch", "--quiet", bundle, `+${ref}:${into}`], "Fetching the commit");
+    await this.compact();
+  }
+  /** One pack again once bundles and commits have piled up (see
+   * `needsCompacting`). Housekeeping only: a failure changes nothing. */
+  async compact() {
+    const r = await this.run(["count-objects", "-v"], 4096);
+    if (r.code === 0 && needsCompacting(r.stdout)) await this.run(COMPACT_ARGS, 4096);
   }
   /** A merge (from team_pull) is in progress: Git's own MERGE_HEAD file is
    * there (not a branch or tag of that name). */

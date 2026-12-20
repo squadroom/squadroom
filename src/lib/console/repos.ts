@@ -525,6 +525,8 @@ export class Repos {
       else if (!merged.base) await this.tookBase(agent, epoch);
       this.o.store.setMerging(epoch, agent.id, null);
     }
+    // The agent's own commits and fetches pile up too.
+    await clone.compact();
     if (!sha) return null;
     await this.record(agent, turnId, sha, epoch);
     return sha;
