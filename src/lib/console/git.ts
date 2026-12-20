@@ -54,6 +54,25 @@ export const CLONE_TMP = ".console-tmp";
 export const CONSOLE_DIRS = [CLONE_TMP, UPLOADS_DIR];
 /** A Git command that failed, as a GitError: the last lines it printed,
  * with the token taken out. */
+/**
+ * When a repository is compacted. Every bundle fetch stores the bundle's
+ * whole pack, even objects the repository already has, and Git's automatic
+ * maintenance is off here (it raced the worker's next command), so packs
+ * only piled up: in the Agent Console this came from, a 24 MB history had
+ * become 4 GB in a mirror (487 packs) and up to 1.5 GB in an agent's
+ * folder, which filled the disk. Past either limit, one repack, run in the
+ * foreground between the worker's own commands, keeps every object once,
+ * unreachable ones included (nothing is ever dropped).
+ */
+export const COMPACT_PACKS = 8;
+export const COMPACT_LOOSE = 2000;
+export const COMPACT_ARGS = ["repack", "-a", "-d", "-q", "--keep-unreachable"];
+/** `git count-objects -v` output says the repository should be compacted. */
+export function needsCompacting(countObjects: string): boolean {
+  const n = (key: string) => Number(new RegExp(`^${key}: (\\d+)$`, "m").exec(countObjects)?.[1] ?? 0);
+  return n("packs") >= COMPACT_PACKS || n("count") >= COMPACT_LOOSE;
+}
+
 export const fail = (what: string, r: RunResult, token?: string | null, remote = false) => {
   const lines = r.stderr.split("\n").filter(Boolean);
   // A refused push: GitHub's own reason comes in `remote:` lines above

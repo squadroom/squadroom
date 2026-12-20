@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { UPLOADS_DIR } from "./files.ts";
-import { CONSOLE_BRANCH, CONSOLE_DIRS, fail, GitError } from "./git.ts";
+import { COMPACT_ARGS, CONSOLE_BRANCH, CONSOLE_DIRS, fail, GitError, needsCompacting } from "./git.ts";
 import type { RunResult } from "./launcher.ts";
 
 // The owner's mirror of a GitHub project: where the worker fetches from
@@ -125,6 +125,13 @@ export class Mirror {
     }
     const r = await ownerGit(["fetch", "--prune", "--quiet", this.url, "+refs/heads/*:refs/heads/*"], token, this.dir);
     if (r.code !== 0) throw fail(`Fetching ${this.repo}`, r, token);
+    await this.compact();
+  }
+  /** One pack again once fetches have piled up (see `needsCompacting`).
+   * Housekeeping only: a failure leaves the mirror as it was. */
+  async compact() {
+    const r = await ownerGit(["count-objects", "-v"], null, this.dir);
+    if (r.code === 0 && needsCompacting(r.stdout)) await ownerGit(COMPACT_ARGS, null, this.dir, 600_000);
   }
   /** The base branch's commit on GitHub now: one request, nothing fetched.
    * Null when GitHub did not answer or has no such branch. */
@@ -177,6 +184,7 @@ export class Mirror {
     const staged = at.stdout.trim();
     if (at.code !== 0 || !/^[0-9a-f]{40,64}$/.test(staged)) throw fail("Reading the agent's branch", at);
     if (sha && staged !== sha) throw new GitError("The branch moved while it was being pushed, so nothing was pushed. Push again.");
+    await this.compact();
     return staged;
   }
   /**
